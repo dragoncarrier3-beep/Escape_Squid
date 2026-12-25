@@ -1,0 +1,115 @@
+:root {
+  --navy: #071A35;
+  --turquoise: #00E5D4;
+  --coral: #FF615C;
+  --royal-blue: #1769FF;
+  --gold: #FFBD26;
+  --white: #FFFFFF;
+  --turquoise-glow: rgba(0, 229, 212, 0.3);
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--turquoise);
+  outline-offset: 2px;
+}
+
+input {
+  font-family: var(--font-body);
+}
+
+.menu-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 20px 40px;
+  background: linear-gradient(90deg, rgba(7, 26, 53, 0.92) 0%, rgba(7, 26, 53, 0.75) 70%, rgba(7, 26, 53, 0) 100%);
+}
+
+.menu-panel > .menu-inner {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .wide-only {
+    display: none;
+  }
+  .menu-panel {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(180deg, rgba(7, 26, 53, 0.35) 0%, rgba(7, 26, 53, 0.85) 45%, rgba(7, 26, 53, 0.92) 100%);
+  }
+  .menu-panel > .menu-inner {
+    max-width: 360px;
+    margin: auto;
+    width: 100%;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes scoreFloat {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}

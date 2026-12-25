@@ -1,0 +1,33 @@
+{
+  "name": "escapesquid-singapore-dash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Singapore Dash for EscapeSquid: browser preview, plus the earlier multiplayer build",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/preview",
+    "build": "npm run build -w apps/preview",
+    "preview": "npm run preview -w apps/preview",
+    "test": "npm run test -w apps/preview",
+    "test:e2e": "playwright test",
+    "predev:full": "npm run build -w packages/shared",
+    "dev:full": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm run dev -w apps/client -- --port 5175",
+    "dev:server": "npm run dev -w apps/server",
+    "build:full": "npm run build -w packages/shared && npm run build -w apps/server && npm run build -w apps/client",
+    "build:client": "npm run build -w apps/client",
+    "build:server": "npm run build -w apps/server",
+    "start:full": "npm run start -w apps/server",
+    "test:full": "npm run test -w packages/shared -- --run",
+    "test:e2e:full": "playwright test -c playwright.full.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^8.2.2",
+    "playwright": "^1.52.0",
+    "typescript": "^5.3.3"
+  }
+}
