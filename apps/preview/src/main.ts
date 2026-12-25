@@ -23,7 +23,7 @@ async function boot() {
     const [assets] = await Promise.all([loadAssets((f) => screen.progress(f * 0.9)), document.fonts.load('italic 700 62px Poppins'), document.fonts.load('italic 600 30px Poppins')]);
     const game = new Game(document.querySelector('canvas#scene')!, assets, ui);
     await game.prepare();
-    screen.progress(1);
+    await screen.settle();
     game.start();
     screen.done();
     if (import.meta.env.DEV) Object.assign(window, { __game: game });

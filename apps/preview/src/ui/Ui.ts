@@ -97,21 +97,32 @@ export class Ui {
     if (attribute) el.setAttribute(attribute, value); else el.textContent = value;
   }
 
+  /** Opening screen. Everything moves with transforms and opacity, so it stays smooth while the game loads. */
   loading() {
-    const el = document.createElement('div');
+    const el = document.createElement('div'), born = performance.now();
     el.className = 'loading';
-    el.innerHTML = '<h1>Singapore Dash</h1><p role="status">Preparing Marina Bay…</p><div class="bar" role="progressbar" aria-label="Loading"><i></i></div>';
-    this.root.append(el);
-    const bar = el.querySelector('i')!, text = el.querySelector('p')!;
+    const motes = Array.from({ length: 16 }, (_, k) => `<i style="--x:${38 + ((k * 37) % 60)}%;--y:${30 + ((k * 53) % 62)}%;--s:${3 + (k % 4) * 2}px;--d:${(k * 0.61) % 5}s;--t:${5 + (k % 5)}s"></i>`).join('');
+    const streaks = Array.from({ length: 6 }, (_, k) => `<i style="--y:${66 + k * 5.4}%;--d:${0.5 + ((k * 0.73) % 2.4)}s;--w:${16 + (k % 3) * 9}%"></i>`).join('');
+    el.innerHTML = `<div class="stage" aria-hidden="true"><div class="photo"></div><div class="rays"></div><div class="glow"></div><div class="glints"></div><div class="streaks">${streaks}</div><div class="motes">${motes}</div></div><div class="veil" aria-hidden="true"></div><div class="sweep" aria-hidden="true"></div>
+      <div class="brand">EscapeSquid<sup>™</sup></div><div class="tagbox">Private Preview</div>
+      <div class="hero"><h1><span class="w1">Singapore</span> <span class="w2">Dash</span></h1><div class="swoosh" aria-hidden="true"></div><p class="slogan"><span>Movement</span> <span>Meets</span> <span>Adventure.</span></p></div>
+      <div class="load"><p class="say" role="status">Preparing Marina Bay…</p><div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>`;
+    // Outside #ui, which is enlarged on very big screens.
+    document.body.append(el);
+    const bar = el.querySelector<HTMLElement>('.bar i')!, text = el.querySelector('.say')!;
+    const progress = (f: number) => { bar.style.transform = `translateX(${(f - 1) * 100}%)`; el.querySelector('.bar')?.setAttribute('aria-valuenow', String(Math.round(f * 100))); };
+    progress(0.04);
     return {
-      progress: (f: number) => { bar.style.width = `${Math.round(f * 100)}%`; el.querySelector('.bar')!.setAttribute('aria-valuenow', String(Math.round(f * 100))); },
-      done: () => { el.classList.add('gone'); setTimeout(() => el.remove(), 550); },
+      progress,
+      /** Lets the title finish its entrance and the bar reach the end, even when loading was instant. */
+      settle: async () => { progress(1); text.textContent = "Let's go!"; await new Promise((r) => setTimeout(r, Math.max(650, 3400 - (performance.now() - born)))); },
+      done: () => { el.classList.add('gone'); setTimeout(() => el.remove(), 900); },
       failed: (message: string, retry: () => void) => {
         text.textContent = message;
         el.querySelector('.bar')?.remove();
         const b = document.createElement('button');
         b.className = 'primary'; b.textContent = 'Retry'; b.onclick = () => { el.remove(); retry(); };
-        el.append(b);
+        el.querySelector('.load')!.append(b);
       },
     };
   }

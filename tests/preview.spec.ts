@@ -15,6 +15,8 @@ test.afterEach(async ({ page }) => { expect(errors.get(page), 'browser console e
 async function open(page: Page) {
   await page.goto('/');
   await page.waitForFunction(() => (window as any).__game, null, { timeout: 60_000 });
+  // The opening screen fades away and is removed.
+  await expect(page.locator('.loading')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Singapore Dash' }).last()).toBeVisible();
 }
 async function startRun(page: Page, length: 'Full Run' | 'Quick Run' = 'Quick Run') {

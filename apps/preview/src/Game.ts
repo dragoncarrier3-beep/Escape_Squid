@@ -138,7 +138,8 @@ export class Game {
   };
 
   private openCamera = (kind: CameraKind) => {
-    void this.motion.preload().catch(() => { /* reported when the player enables the camera */ });
+    // Loading the tracker is heavy, so the screen opens first and the player reads the tips meanwhile.
+    setTimeout(() => void this.motion.preload().catch(() => { /* reported when the player enables the camera */ }), 1100);
     this.cameraKind = kind;
     const canvas = this.ui.cameraIntro(kind, { enable: () => void this.enableCamera(canvas), keyboard: () => this.cameraActions().keyboard(), back: () => void this.ui.transition(kind === 'run' ? this.openRunIntro : this.openRideIntro) });
   };
@@ -341,7 +342,7 @@ export class Game {
     if (this.mode === 'menu') {
       const t = this.time * 0.13;
       put(want, MENU_AT + Math.sin(t) * 0.7, 3.6 + Math.cos(t * 0.8) * 0.4, 1.75 + Math.sin(t * 1.3) * 0.1);
-      put(look, MENU_AT + 30, -2.2, 4.6);
+      put(look, MENU_AT + 30, innerWidth < innerHeight ? -13 : -2.2, innerWidth < innerHeight ? 1.5 : 4.6);
       fov = innerWidth > 860 ? 56 : 66;
     } else {
       const s = this.mode === 'run' ? this.run.s : this.ride.s, x = this.mode === 'run' ? this.run.x : 0.4;
@@ -349,9 +350,11 @@ export class Game {
       const outro = THREE.MathUtils.smoothstep(this.finishedFor, 0.1, 2.2);
       const offset = this.mode === 'run' ? 0 : 1.3;
       const riding = this.mode === 'ride';
-      put(want, s - (riding ? 5.3 : 2.75) - (riding ? 0 : intro * 0.75), x * 0.8 + offset + (riding ? 0 : 0.42) + intro * 2.4, (riding ? 2.7 : 2.5) - intro * 0.6);
+      // An upright phone is narrow, so the camera steps back and stays right behind the player.
+      const tall = innerWidth < innerHeight;
+      put(want, s - (riding ? 5.3 : tall ? 4.1 : 2.75) - (riding ? 0 : intro * 0.75), (tall ? x : x * 0.8) + offset + (riding ? 0 : 0.42) + intro * 2.4, (riding ? 2.7 : 2.5) - intro * 0.6);
       // The ride aims a little lower, which keeps the cyclist clear of the pace gauge.
-      put(look, s + 9, x * 0.62 + offset * 0.35, riding ? 0.35 : 0.45);
+      put(look, s + 9, (tall ? x : x * 0.62) + offset * 0.35, riding ? 0.35 : 0.45);
       if (this.mode === 'run') fov = 62 + Math.max(0, this.run.speed - 6.7) * 3;
       // The race opens on the runner's face, then the camera swings round behind her.
       const meet = this.mode === 'run' && this.phase === 'countdown' ? THREE.MathUtils.smoothstep(this.counter, 1.0, 2.7) : 0;

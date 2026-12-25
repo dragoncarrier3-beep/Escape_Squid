@@ -9,6 +9,7 @@ Files are in `apps/preview/public/assets` unless noted.
 | `models/rider.glb` | Cyclist and spectators | Microsoft Rocketbox: `Sports_Male_02` | MIT, © 2020 Microsoft |
 | `models/merlion.glb`, `models/museum.glb` | Merlion statue, and the petals of the ArtScience Museum | Proposal artwork, turned into 3D with [TRELLIS](https://huggingface.co/spaces/trellis-community/TRELLIS) | Project artwork; tool is MIT |
 | `textures/palmleaf.webp`, `bark.webp`, `leaves.webp`, `treebark.webp`, `orchid.webp`, `heliconia.webp`, `leaf.webp` | Palms, shade trees and flowers | Pictures made for this project in the style of the proposal artwork | Project artwork |
+| `opening.webp` | Opening screen picture | Key art supplied for this project | Project artwork |
 | `textures/hotel.jpg` | Glass of the Marina Bay Sands towers | Proposal artwork | Project artwork |
 | `textures/sky.jpg` | Sky and reflections, regraded to match the proposal artwork | [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky): Kloofendal 48d Partly Cloudy (Pure Sky) | CC0 |
 | `textures/leafy_grass_diff.jpg` | Lawns | [Poly Haven](https://polyhaven.com/a/leafy_grass) | CC0 |
