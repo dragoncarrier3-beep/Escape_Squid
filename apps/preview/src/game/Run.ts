@@ -10,9 +10,6 @@ import { arch, finishLine, laneArrows, obstacleParts, startLine } from './props'
 export interface RunEvents { score(points: number): void; hit(): void; section(index: number, name: string): void; finished(): void; done(): void }
 const STOP_SECONDS = 1.9;
 const VIEW = 125;
-/** Seconds the training partner stays in front: about 8 metres. */
-const PARTNER_LEAD = 1.25;
-
 export class Run {
   readonly group = new THREE.Group();
   time = 0;
@@ -38,11 +35,10 @@ export class Run {
   private finish: number;
   private props: { index: number; lane: Lane; object: THREE.Object3D; fall: number }[] = [];
   private scenery: { s: number; object: THREE.Object3D }[] = [];
-  private partner = { x: LANE_WIDTH, lane: 1 as Lane, distance: 0 };
   private o = new THREE.Object3D();
   private at = new THREE.Vector3();
 
-  constructor(readonly course: Course, private athlete: Athlete, private mate: Athlete, private effects: Effects, private events: RunEvents) {
+  constructor(readonly course: Course, private athlete: Athlete, private effects: Effects, private events: RunEvents) {
     const parts = obstacleParts(), start = PLACES.runStart, far = (t: number) => start + course.distance(t);
     this.coinAt = course.coins.map((c) => course.distance(c.at));
     this.obstacleAt = course.obstacles.map((o) => course.distance(o.at));
@@ -74,14 +70,12 @@ export class Run {
     this.lane = 0;
     this.s = PLACES.runStart;
     this.crossed = this.ended = false;
-    this.partner = { x: LANE_WIDTH, lane: 1, distance: 3 };
     this.taken.clear();
     this.struck.clear();
     for (const p of this.props) p.fall = -1;
     this.athlete.onFootstep = () => audio.step();
     this.athlete.onLand = () => audio.play('land');
     this.athlete.reset();
-    this.mate.reset();
     this.effects.clear();
     this.pose(0);
     this.showNearby(0);
@@ -106,7 +100,6 @@ export class Run {
   update(dt: number, running: boolean) {
     if (running) this.advance(dt);
     this.pose(running ? dt : 0, dt);
-    this.runMate(running ? dt : 0, dt);
     this.drawCoins();
     this.showNearby(dt);
   }
@@ -191,26 +184,6 @@ export class Run {
     this.x += (this.lane * LANE_WIDTH - this.x) * (1 - Math.exp(-dt * 9));
     bay.place(this.athlete.group, this.s, this.x);
     this.athlete.update(animation, { speed: dt ? this.speed : 0, sideways: dt ? (this.x - old) / dt : 0, celebrate: this.crossed });
-  }
-
-  /** The training partner runs a little ahead, clears the course, and leaves the coin lane to the player. */
-  private runMate(dt: number, animation: number) {
-    const p = this.partner, { course } = this, lead = 0.45 + (PARTNER_LEAD - 0.45) * Math.min(1, this.time / 7) ** 0.8, t = this.time + lead, before = p.distance;
-    if (dt) {
-      const d = course.distance(Math.min(t, course.seconds + 20)), past = d - this.finish;
-      p.distance = Math.max(before, past > 0 ? this.finish + 10 * (1 - Math.exp(-past / 10)) : d);
-      const o = course.obstacles.find((x) => x.at > t - 0.1), coin = course.coins.find((c) => c.at > t), taken = coin ? Math.round(coin.x / LANE_WIDTH) : 0;
-      if (o && o.at - t < 2) {
-        const open = ([-1, 0, 1] as Lane[]).filter((l) => !o.lanes.includes(l));
-        if (o.kind === 'barrier' && !open.includes(p.lane)) p.lane = open[0];
-        if (o.lanes.includes(p.lane) && o.at - t < 0.36 && o.at > t) { if (o.kind === 'hurdle') this.mate.jump(); else if (o.kind === 'bar') this.mate.duck(); }
-      } else if (p.lane === taken) p.lane = taken === 1 ? 0 : 1;
-    }
-    const old = p.x;
-    p.x += (p.lane * LANE_WIDTH - p.x) * (1 - Math.exp(-dt * 4.5));
-    bay.place(this.mate.group, PLACES.runStart + p.distance, p.x);
-    const speed = dt ? (p.distance - before) / dt : 0;
-    this.mate.update(animation, { speed, sideways: dt ? (p.x - old) / dt : 0, celebrate: this.crossed && speed < 1.5 });
   }
 
   private drawCoins() {

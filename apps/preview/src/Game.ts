@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CAMERA_MESSAGE, MotionCamera, type CameraKind, type CameraState } from './camera/MotionCamera';
 import type { PedalReading } from './camera/cadence';
 import type { Gesture } from './camera/gestures';
@@ -13,7 +12,6 @@ import { RIDE_SECONDS } from './game/pace';
 import { Ride } from './game/Ride';
 import { Run, type RunEvents } from './game/Run';
 import type { Ui } from './ui/Ui';
-import { dress } from './world/crowd';
 import { bay, coast, PLACES, type Route } from './world/path';
 import { World } from './world/World';
 
@@ -32,27 +30,6 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   return mix( c, c * c * ( 3.0 - 2.0 * c ), 0.42 );
 }`);
 
-/** The male athlete in a yellow top and dark shorts, moving with the same recorded motion as the runner. */
-function trainingPartner(assets: Assets) {
-  const model = clone(assets.rider.scene);
-  model.traverse((o) => {
-    const mesh = o as THREE.SkinnedMesh, material = mesh.material as THREE.MeshStandardMaterial | undefined;
-    if (!mesh.isSkinnedMesh || material?.name !== 'body') return;
-    mesh.material = material.clone();
-    (mesh.material as THREE.MeshStandardMaterial).map = dress(material.map!, { who: 'rider', clip: '', at: 0, to: 0, beat: 0, top: [255, 204, 20], legs: [34, 44, 82], sleeves: true });
-  });
-  return model;
-}
-
-/** The hero's corrected run, with the hips raised to suit the partner's longer legs. */
-function partnerClips(assets: Assets) {
-  return assets.hero.animations.map((c) => {
-    const clip = c.clone(), hips = clip.tracks.find((t) => t.name === 'Bip01.position');
-    if (hips) hips.values = hips.values.map((v, i) => (i % 3 === 1 ? (v - 2.8) / 0.945 : v));
-    return clip;
-  });
-}
-
 export class Game {
   mode: Mode = 'menu';
   phase: Phase = 'idle';
@@ -64,7 +41,6 @@ export class Game {
   readonly renderer: THREE.WebGLRenderer;
   private world: World;
   private athlete: Athlete;
-  private mate: Athlete;
   private cyclist: Cyclist;
   private effects = new Effects();
   private camera = new THREE.PerspectiveCamera(60, 1, 0.1, 3600);
@@ -87,7 +63,6 @@ export class Game {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.world = new World(r, assets);
     this.athlete = new Athlete(assets.hero.scene, assets.hero.animations, { longHair: true });
-    this.mate = new Athlete(trainingPartner(assets), partnerClips(assets), { tempo: 0.955, phase: 0.27 });
     this.cyclist = new Cyclist(assets.rider);
     const events: RunEvents = {
       score: (n) => ui.points(n),
@@ -96,14 +71,14 @@ export class Game {
       finished: () => audio.play('finish'),
       done: () => this.showRunResults(),
     };
-    this.runs = { full: new Run(COURSES.full, this.athlete, this.mate, this.effects, events), quick: new Run(COURSES.quick, this.athlete, this.mate, this.effects, events) };
+    this.runs = { full: new Run(COURSES.full, this.athlete, this.effects, events), quick: new Run(COURSES.quick, this.athlete, this.effects, events) };
     this.run = this.runs.full;
     this.ride = new Ride(this.cyclist, this.effects, {
       checkpoint: (i, name) => ui.toast(`Checkpoint ${i}/2 • ${name}`, 3600),
       finished: () => audio.play('finish'),
       done: () => { this.phase = 'results'; audio.setMusic('results'); this.stopPreview?.(); this.stopPreview = null; ui.rideResults(this.ride, this.cameraMode, { again: () => void ui.transition(() => this.beginRide(this.cameraMode)), menu: () => void ui.transition(() => this.openMenu()) }); },
     });
-    this.world.scene.add(this.athlete.group, this.mate.group, this.cyclist.group, this.runs.full.group, this.runs.quick.group, this.ride.group, this.effects.group);
+    this.world.scene.add(this.athlete.group, this.cyclist.group, this.runs.full.group, this.runs.quick.group, this.ride.group, this.effects.group);
     this.motion.onGesture = (g) => this.gesture(g);
     this.motion.onPace = (p) => this.bodyPace(p);
     this.motion.onHands = (progress, done) => this.handsUp(progress, done);
@@ -121,7 +96,7 @@ export class Game {
   /** Compiles every material before the scene is revealed, so nothing stutters on first sight. */
   async prepare() {
     this.openMenu();
-    this.run.group.visible = this.ride.group.visible = this.cyclist.group.visible = this.mate.group.visible = true;
+    this.run.group.visible = this.ride.group.visible = this.cyclist.group.visible = true;
     this.world.update(0, bay, MENU_AT, this.camera.position);
     await this.renderer.compileAsync(this.world.scene, this.camera);
     for (const [route, s] of [[bay, PLACES.runStart], [bay, PLACES.sands], [bay, PLACES.helixFrom + 60], [coast, PLACES.barrage], [coast, PLACES.gardens], [bay, MENU_AT]] as [Route, number][]) {
@@ -144,9 +119,9 @@ export class Game {
     this.mode = 'menu'; this.phase = 'idle'; this.paused = false;
     audio.setWind(0); audio.setMusic('menu');
     this.run.reset(); this.ride.reset();
-    this.runs.full.group.visible = this.runs.quick.group.visible = this.ride.group.visible = this.mate.group.visible = false;
+    this.runs.full.group.visible = this.runs.quick.group.visible = this.ride.group.visible = false;
     this.athlete.group.visible = this.cyclist.group.visible = true;
-    bay.place(this.athlete.group, MENU_AT + 4.3, 1.0, 0, Math.PI + 0.42);
+    bay.place(this.athlete.group, MENU_AT + 5.3, 1.35, 0, Math.PI + 0.42);
     this.placeCamera(0, true);
     this.ui.menu({ run: () => void this.ui.transition(this.openRunIntro), ride: () => void this.ui.transition(this.openRideIntro), help: () => this.ui.help(() => this.ui.closeOverlay()) });
   };
@@ -243,7 +218,7 @@ export class Game {
     this.mode = mode; this.phase = 'idle'; this.paused = false; this.finishedFor = 0;
     this.run.reset(); this.ride.reset();
     for (const r of [this.runs.full, this.runs.quick]) r.group.visible = mode === 'run' && r === this.run;
-    this.athlete.group.visible = this.mate.group.visible = mode === 'run';
+    this.athlete.group.visible = mode === 'run';
     this.ride.group.visible = this.cyclist.group.visible = mode === 'ride';
     this.placeCamera(0, true);
   }
@@ -427,7 +402,7 @@ export class Game {
     if (w.time < 3) return;
     const fps = w.frames / w.time;
     w.time = w.frames = 0;
-    w.slow = fps < 38 ? w.slow + 1 : 0;
+    w.slow = fps < 27 ? w.slow + 1 : 0;
     if (w.slow >= 2 && w.level < 3) { w.level++; w.slow = 0; this.resize(); }
   }
 }

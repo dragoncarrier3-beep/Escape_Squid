@@ -4,9 +4,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const TEXTURES = {
   sky: 'sky.jpg', water: 'waternormals.jpg',
-  grass: 'leafy_grass_diff.jpg', hotel: 'hotel.jpg',
+  grass: 'leafy_grass_diff.jpg', hotel: 'hotel.jpg', palmLeaf: 'palmleaf.webp', bark: 'bark.webp', leaves: 'leaves.webp', treeBark: 'treebark.webp', orchid: 'orchid.webp', heliconia: 'heliconia.webp', leaf: 'leaf.webp',
 } as const;
-const COLOR = new Set<string>(['sky', 'grass', 'hotel']);
+const COLOR = new Set<string>(['sky', 'grass', 'hotel', 'palmLeaf', 'bark', 'leaves', 'treeBark', 'orchid', 'heliconia', 'leaf']);
 
 export interface Assets { textures: Record<keyof typeof TEXTURES, THREE.Texture>; hero: GLTF; runner: GLTF; rider: GLTF; merlion: GLTF; museum: GLTF }
 

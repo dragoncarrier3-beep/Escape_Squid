@@ -6,7 +6,7 @@ import { Kit, canvasTexture, noise, painted } from './kit';
 import { artScienceMuseum, facadeBox, facadeMaterials, glassDome, marinaBarrage, marinaBaySands, sailboat, SingaporeFlyer, supertreeGeometry } from './landmarks';
 import { Merlion } from './merlion';
 import { bay, coast, PLACES, type Route } from './path';
-import { addWind, barkTexture, cardGeometry, frondTexture, heliconiaTexture, leafTexture, leafyPlant, orchidTexture, palmGeometry, shadeTree } from './plants';
+import { addWind, cardGeometry, leafyPlant, palmGeometry, shadeTree } from './plants';
 import { Along, bumboat, cafe, esplanade, fullerton, grandstand, helixBridge, interiorTexture, pavingTexture, ribbon, rubberTexture } from './waterfront';
 
 const CHUNK = 80;
@@ -28,7 +28,7 @@ export class World {
   private time = { value: 0 };
   private boats: { boat: THREE.Object3D; x: number; z: number; yaw: number; speed: number; reach: number }[] = [];
   private materials: ReturnType<World['makeMaterials']>;
-  private shapes = { palm: palmGeometry(), tree: shadeTree(), plant: leafyPlant(), orchid: cardGeometry(1.35, 1.35), heliconia: cardGeometry(1.15, 1.5) };
+  private shapes = { palm: palmGeometry(), tree: shadeTree(), plant: leafyPlant(), orchid: cardGeometry(1.3, 1.25), heliconia: cardGeometry(1.4, 1.5) };
 
   constructor(renderer: THREE.WebGLRenderer, private assets: Assets) {
     const { scene } = this, { sky } = assets.textures;
@@ -60,9 +60,10 @@ export class World {
   }
 
   private makeMaterials() {
-    const rubber = rubberTexture(), paving = pavingTexture(), frond = frondTexture(), leaf = leafTexture();
+    const rubber = rubberTexture(), paving = pavingTexture();
     const cut = (map: THREE.Texture, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.65, envMapIntensity: 0.7, ...extra });
-    const flower = (map: THREE.Texture) => cut(map, { emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.16 });
+    // Mostly lit by their own picture, so petals keep their colour in both low sun and shade.
+    const flower = (map: THREE.Texture) => cut(map, { color: '#5e5a62', roughness: 1, envMapIntensity: 0.3, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.62 });
     const m = {
       track: new THREE.MeshStandardMaterial({ map: rubber, bumpMap: rubber, bumpScale: 0.5, roughness: 0.72, envMapIntensity: 0.75 }),
       paving: new THREE.MeshStandardMaterial({ map: paving, color: '#c3b3a4', roughness: 0.34, metalness: 0.05, envMapIntensity: 0.9 }),
@@ -75,11 +76,11 @@ export class World {
       glow: new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }),
       interior: new THREE.MeshStandardMaterial({ map: interiorTexture(), roughness: 0.12, metalness: 0.1, emissive: '#ffffff', emissiveIntensity: 0.75, side: THREE.DoubleSide }),
       halo: new THREE.PointsMaterial({ size: 1.5, map: haloTexture(), color: '#ffbf66', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
-      palmLeaf: cut(frond, { color: '#f3e79a' }), palmBark: painted({ roughness: 0.95, map: barkTexture() }),
-      canopy: cut(leaf, { alphaTest: 0.45, color: '#ffffbe' }),
-      plant: painted({ roughness: 0.6, side: THREE.DoubleSide, envMapIntensity: 0.45 }),
-      orchid: flower(orchidTexture()), heliconia: flower(heliconiaTexture()),
-      palmDepth: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: frond, alphaTest: 0.42, side: THREE.DoubleSide }),
+      palmLeaf: cut(this.assets.textures.palmLeaf, { color: '#b4d692', roughness: 0.6 }), palmBark: painted({ roughness: 0.9, map: this.assets.textures.bark }),
+      canopy: cut(this.assets.textures.leaves, { alphaTest: 0.45, color: '#a6d692' }), treeBark: painted({ roughness: 0.95, map: this.assets.textures.treeBark }),
+      plant: painted({ map: this.assets.textures.leaf, color: '#7d8a74', alphaTest: 0.45, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.4, emissive: '#ffffff', emissiveMap: this.assets.textures.leaf, emissiveIntensity: 0.16 }),
+      orchid: flower(this.assets.textures.orchid), heliconia: flower(this.assets.textures.heliconia),
+      palmDepth: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.assets.textures.palmLeaf, alphaTest: 0.42, side: THREE.DoubleSide }),
     };
     m.interior.emissiveMap = m.interior.map;
     m.glow.toneMapped = false;
@@ -207,10 +208,12 @@ export class World {
         lantern(s - 8.4, -5.55);
         lantern(s + 2.2, over ? 5.55 : 5.6);
         if (over) { if (i % 2) planter(s, 7.1, 3.6, k); continue; }
+        // No palms between the runner and the Merlion, from the start line until she has passed it.
+        const lionView = onBay && s > PLACES.merlion - 84 && s < PLACES.merlion + 22;
         const byMerlion = onBay && Math.abs(s - PLACES.merlion) < 15;
         const front = cafes.some((c) => s > c - 7 && s < c + 43);
         planter(s - 3.6, 7, front ? 5.4 : 8, k);
-        if (!byMerlion) { planter(s + 5, -6.95, 4.4, k + 5); palms.push({ s: s - 4.8, side: -6.9, turn: noise(k) * 6.28, scale: 0.92 + noise(k * 3) * 0.3 }); }
+        if (!byMerlion) { planter(s + 5, -6.95, 4.4, k + 5); if (!lionView) palms.push({ s: s - 4.8, side: -6.9, turn: noise(k) * 6.28, scale: 0.92 + noise(k * 3) * 0.3 }); }
         if (!front) { palms.push({ s: s + 4.6, side: 8.2 + noise(k * 5) * 1.6, turn: noise(k * 7) * 6.28, scale: 0.95 + noise(k * 9) * 0.35 }, { s: s - 1, side: 15 + noise(k * 2) * 4, turn: noise(k * 4) * 6.28, scale: 1 + noise(k * 6) * 0.4 }); planter(s + 8.6, 14.5, 6, k + 9); }
       }
       group.add(kit.mesh(m.props));
@@ -237,7 +240,7 @@ export class World {
         trees.push({ s: s + noise(k) * 5, side: 25 + noise(k * 3) * 13, turn: noise(k * 5) * 6.28, scale: 0.8 + noise(k * 7) * 0.5 });
       }
       this.scatter(route, this.shapes.tree.leaves, m.canopy, trees, this.scene, false);
-      this.scatter(route, this.shapes.tree.trunk, m.props, trees, this.scene, false);
+      this.scatter(route, this.shapes.tree.trunk, m.treeBark, trees, this.scene, false);
     }
   }
 
@@ -294,7 +297,7 @@ export class World {
   private buildLandmarks() {
     const { scene } = this, K = 1.045, on = <T extends THREE.Object3D>(o: T) => { scene.add(o); return o; };
     bay.place(this.merlion.group, PLACES.merlion, -25, 0.35, 1.75);
-    this.merlion.group.scale.setScalar(1.45);
+    this.merlion.group.scale.setScalar(1.75);
     on(this.merlion.group);
 
     const sands = on(marinaBaySands(this.assets.textures.hotel));

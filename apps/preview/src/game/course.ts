@@ -87,11 +87,11 @@ export const QUICK: Course = {
  */
 type Move = ['open', Lane] | ['jump', Lane] | ['jumpAll'] | ['duckAll'] | ['duck', Lane] | ['weave'];
 const LAP: { name: string; from: number; to: number; gap: number; moves: Move[] }[] = [
-  { name: 'Fullerton Bay', from: 58, to: 82, gap: 4.1, moves: [['open', 1], ['jump', 0], ['open', -1], ['duckAll'], ['weave'], ['open', 0], ['jumpAll'], ['open', 1], ['duck', 0]] },
-  { name: 'Financial Centre', from: 86, to: 118, gap: 3.7, moves: [['open', -1], ['open', 0], ['jumpAll'], ['open', 1], ['duckAll'], ['weave'], ['jump', -1], ['open', 0], ['open', 1], ['duck', 0], ['jumpAll']] },
-  { name: 'Marina Bay Sands', from: 124, to: 161, gap: 3.4, moves: [['jumpAll'], ['duckAll'], ['open', 1], ['open', 0], ['open', -1], ['weave'], ['jump', 0], ['duckAll'], ['open', 1], ['jumpAll'], ['open', -1]] },
-  { name: 'Helix Bridge', from: 167, to: 188, gap: 3.15, moves: [['open', 0], ['open', -1], ['duck', 0], ['jumpAll'], ['weave'], ['open', 1], ['open', 0], ['duckAll'], ['jumpAll'], ['open', -1], ['duck', 0]] },
-  { name: 'Esplanade', from: 194, to: 285, gap: 2.9, moves: [['jumpAll'], ['open', 1], ['open', 0], ['duckAll'], ['jump', -1], ['open', 0], ['jumpAll'], ['open', 1], ['duckAll']] },
+  { name: 'Fullerton Bay', from: 58, to: 84, gap: 4.1, moves: [['open', 1], ['jump', 0], ['open', -1], ['duckAll'], ['weave'], ['open', 0], ['jumpAll'], ['open', 1], ['duck', 0]] },
+  { name: 'Financial Centre', from: 88, to: 122, gap: 3.7, moves: [['open', -1], ['open', 0], ['jumpAll'], ['open', 1], ['duckAll'], ['weave'], ['jump', -1], ['open', 0], ['open', 1], ['duck', 0], ['jumpAll']] },
+  { name: 'Marina Bay Sands', from: 128, to: 165, gap: 3.4, moves: [['jumpAll'], ['duckAll'], ['open', 1], ['open', 0], ['open', -1], ['weave'], ['jump', 0], ['duckAll'], ['open', 1], ['jumpAll'], ['open', -1]] },
+  { name: 'Helix Bridge', from: 171, to: 192, gap: 3.15, moves: [['open', 0], ['open', -1], ['duck', 0], ['jumpAll'], ['weave'], ['open', 1], ['open', 0], ['duckAll'], ['jumpAll'], ['open', -1], ['duck', 0]] },
+  { name: 'Esplanade', from: 198, to: 285, gap: 2.9, moves: [['jumpAll'], ['open', 1], ['open', 0], ['duckAll'], ['jump', -1], ['open', 0], ['jumpAll'], ['open', 1], ['duckAll']] },
 ];
 
 function fullLap(): Course {

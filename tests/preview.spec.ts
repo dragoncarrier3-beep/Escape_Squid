@@ -181,17 +181,6 @@ test.describe('Marina Bay Run', () => {
     await expect(page.locator('.results')).toContainText(r.score.toLocaleString('en-US'));
   });
 
-  test('the training partner never blocks, scores or collides', async ({ page }) => {
-    await open(page);
-    await startRun(page);
-    await holdClock(page);
-    await advanceRun(page, 24.6, false);
-    const before = await run(page);
-    await page.evaluate(() => { __game.run.partner.x = __game.run.x; });
-    await advanceRun(page, 24.8, false);
-    expect((await run(page)).hits).toBe(before.hits);
-  });
-
   test('pause stops the clock, and losing focus pauses the game', async ({ page }) => {
     await open(page);
     await startRun(page);

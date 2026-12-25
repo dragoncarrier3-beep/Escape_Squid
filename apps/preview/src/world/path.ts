@@ -71,7 +71,7 @@ export const coast = new Route([
 
 const merlion = bay.nearest(-262 * K, -85 * K);
 export const PLACES = {
-  merlion, runStart: merlion - 34, esplanade: merlion - 413,
+  merlion, runStart: merlion - 62, esplanade: merlion - 413,
   helixFrom: bay.nearest(226 * K, -62 * K), helixTo: bay.nearest(238 * K, -205 * K),
   sands: bay.nearest(248 * K, 130 * K), rideStart: 60, barrage: 274, gardens: 480,
 };

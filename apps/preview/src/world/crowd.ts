@@ -8,7 +8,7 @@ import { bay, coast, PLACES, type Route } from './path';
 
 type Rgb = [number, number, number];
 /** `at` to `to` is the part of the recording that plays; `beat` is its speed. */
-export interface Look { who: 'runner' | 'rider'; clip: string; at: number; to: number; beat: number; top: Rgb; legs: Rgb; sleeves?: boolean }
+export interface Look { who: 'runner' | 'rider'; clip: string; at: number; to: number; beat: number; top: Rgb; legs: Rgb }
 const FRAMES = 14;
 
 /** Recorded movement baked into a few shapes that blend smoothly, so a crowd costs almost nothing to animate. */
@@ -33,8 +33,6 @@ export function dress(source: THREE.Texture, look: Look) {
     const [r, g, b] = [d[i], d[i + 1], d[i + 2]], light = Math.max(r, g, b) / 255;
     const teal = g > r * 1.6 && b > r * 1.5 && light > 0.2, gold = r > 150 && g > 85 && b < g * 0.62 && r > b * 2.6;
     const navy = b > r * 1.35 && b > g * 1.15 && light < 0.55;
-    const shirt = look.sleeves && navy && ((i / 4) % 512) > 132 && ((i / 4) % 512) < 380 && Math.floor(i / 2048) > 38 && Math.floor(i / 2048) < 432 && !(Math.floor(i / 2048) > 300 && (((i / 4) % 512) < 160 || ((i / 4) % 512) > 352));
-    if (shirt) { const k = 0.62 + light * 0.95; d[i] = Math.min(255, look.top[0] * k); d[i + 1] = Math.min(255, look.top[1] * k); d[i + 2] = look.top[2] * k; continue; }
     const to = (look.who === 'runner' ? teal : gold) ? look.top : navy || teal ? look.legs : null;
     // Bare calves instead of the cyclist's long socks.
     const u = (i / 4) % 512, v = Math.floor(i / 4 / 512);
