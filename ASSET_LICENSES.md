@@ -6,7 +6,8 @@ Files are in `apps/preview/public/assets` unless noted.
 |---|---|---|---|
 | `models/hero.glb` | The runner. Body made from pictures of the proposal character, turned into 3D with TRELLIS; skeleton and motion from Microsoft Rocketbox | Project artwork and [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | Project artwork; TRELLIS and Rocketbox are MIT |
 | `models/runner.glb` | Spectators, with idle, run, crouch, clap and wave motion | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox): `Sports_Female_02` and its `f_*` animations | MIT, © 2020 Microsoft |
-| `models/rider.glb` | Cyclist and spectators | Microsoft Rocketbox: `Sports_Male_02` | MIT, © 2020 Microsoft |
+| `models/cyclist.glb` | The cyclist. Body made from project pictures with TRELLIS; skeleton and hands from Microsoft Rocketbox | Project artwork and Microsoft Rocketbox | Project artwork; TRELLIS and Rocketbox are MIT |
+| `models/rider.glb` | Spectators | Microsoft Rocketbox: `Sports_Male_02` | MIT, © 2020 Microsoft |
 | `models/merlion.glb`, `models/museum.glb` | Merlion statue, and the petals of the ArtScience Museum | Proposal artwork, turned into 3D with [TRELLIS](https://huggingface.co/spaces/trellis-community/TRELLIS) | Project artwork; tool is MIT |
 | `textures/palmleaf.webp`, `bark.webp`, `leaves.webp`, `treebark.webp`, `orchid.webp`, `heliconia.webp`, `leaf.webp` | Palms, shade trees and flowers | Pictures made for this project in the style of the proposal artwork | Project artwork |
 | `opening.webp` | Opening screen picture | Key art supplied for this project | Project artwork |
@@ -14,7 +15,7 @@ Files are in `apps/preview/public/assets` unless noted.
 | `textures/sky.jpg` | Sky and reflections, regraded to match the proposal artwork | [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky): Kloofendal 48d Partly Cloudy (Pure Sky) | CC0 |
 | `textures/leafy_grass_diff.jpg` | Lawns | [Poly Haven](https://polyhaven.com/a/leafy_grass) | CC0 |
 | `textures/waternormals.jpg` | Water ripples | [three.js examples](https://github.com/mrdoob/three.js/tree/r160/examples/textures) | MIT, © three.js authors |
-| `audio/music.ogg` | Music | [Feel Good Island Loop](https://opengameart.org/content/feel-good-island-loop), OpenGameArt | CC0 (also offered under OGA-BY 3.0) |
+| `audio/music.mp3` | Music | [Funky House](https://opengameart.org/content/funky-house) by Of Far Different Nature, OpenGameArt; made quieter and cut to repeat | CC0 |
 | `audio/start.ogg`, `checkpoint.ogg`, `finish.ogg` | Steel-drum jingles | [Kenney, 85 short music jingles](https://opengameart.org/content/85-short-music-jingles) | CC0 |
 | `audio/step*.ogg`, `jump.ogg`, `land.ogg`, `gear.ogg` | Movement | [Kenney, 50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | CC0 |
 | `audio/click.wav`, `hover.wav` | Buttons | [Kenney, 51 UI sound effects](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | CC0 |

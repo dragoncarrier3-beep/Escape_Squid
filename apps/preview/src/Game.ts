@@ -63,7 +63,7 @@ export class Game {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.world = new World(r, assets);
     this.athlete = new Athlete(assets.hero.scene, assets.hero.animations, { longHair: true });
-    this.cyclist = new Cyclist(assets.rider);
+    this.cyclist = new Cyclist(assets.cyclist);
     const events: RunEvents = {
       score: (n) => ui.points(n),
       hit: () => { ui.points(-20); ui.flash(); },

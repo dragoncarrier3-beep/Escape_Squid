@@ -1,5 +1,7 @@
-const FILES = { music: 'music.ogg', step0: 'step0.ogg', step1: 'step1.ogg', step2: 'step2.ogg', step3: 'step3.ogg', jump: 'jump.ogg', land: 'land.ogg', hit: 'hit.ogg', start: 'start.ogg', checkpoint: 'checkpoint.ogg', finish: 'finish.ogg', stamp: 'stamp.ogg', click: 'click.wav', hover: 'hover.wav', gear: 'gear.ogg' };
+const FILES = { music: 'music.mp3', step0: 'step0.ogg', step1: 'step1.ogg', step2: 'step2.ogg', step3: 'step3.ogg', jump: 'jump.ogg', land: 'land.ogg', hit: 'hit.ogg', start: 'start.ogg', checkpoint: 'checkpoint.ogg', finish: 'finish.ogg', stamp: 'stamp.ogg', click: 'click.wav', hover: 'hover.wav', gear: 'gear.ogg' };
 type Sound = keyof typeof FILES;
+/** The part of the music file that repeats: exactly 36 bars at 128 bpm, with a little spare audio on each side. */
+const LOOP_START = 0.25, LOOP_SECONDS = 67.5;
 const LEVEL: Partial<Record<Sound, number>> = { step0: 0.35, step1: 0.35, step2: 0.35, step3: 0.35, jump: 1, land: 0.5, hit: 1.15, start: 0.7, checkpoint: 0.7, finish: 0.8, stamp: 0.9, click: 1, hover: 0.45, gear: 0.35 };
 
 /** All sound. Nothing plays until the first click or key press, as browsers require. */
@@ -47,7 +49,7 @@ class GameAudio {
       } catch { /* a missing sound must never stop the game */ }
     }));
     const buffer = this.buffers.get('music');
-    if (buffer) { this.musicSource = ctx.createBufferSource(); this.musicSource.buffer = buffer; this.musicSource.loop = true; this.musicSource.connect(this.music); this.musicSource.start(); }
+    if (buffer) { this.musicSource = ctx.createBufferSource(); this.musicSource.buffer = buffer; this.musicSource.loop = true; this.musicSource.loopStart = LOOP_START; this.musicSource.loopEnd = LOOP_START + LOOP_SECONDS; this.musicSource.connect(this.music); this.musicSource.start(0, LOOP_START); }
   }
 
   play(name: Sound, rate = 1) {
